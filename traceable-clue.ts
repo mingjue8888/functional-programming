@@ -7,3 +7,5 @@ export function Clue<K extends string, T extends object>(x: K | T, findClue?: ()
         ? Traceable(Promise.resolve(() => findClue!()).then(y => ({ [x]: y }) as Record<K, T>))
         : Traceable(Promise.resolve(x));
 }
+
+export default Clue;
