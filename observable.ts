@@ -1,3 +1,6 @@
 import Rx from "rxjs";
 
-export default Rx;
+const Observable = <T>(subscribe: (subscriber: Rx.Subscriber<T>) => Rx.TeardownLogic) =>
+    new Rx.Observable(subscribe);
+
+export default Observable;
