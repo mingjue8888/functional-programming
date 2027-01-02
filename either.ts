@@ -1,64 +1,52 @@
 import util from "node:util";
 
-export type Left<E extends Error> = {
-    map: <X, Y>(_f: (x: X) => Y) =>
-        Left<E>;
+export type Either<E extends Error, X> = {
+    map: <Y>(f: (x: X) => Y) =>
+        Either<E, Y>;
 
-    flatMap: <X, Y>(_f: (x: X) => Either<E, Y>) =>
-        Left<E>;
+    flatMap: <Y>(f: (x: X) => Either<E, Y>) =>
+        Either<E, Y>;
 
-    getOrHandle: <X>(f: (e: E) => X) =>
+    getOrHandle: (f: (e: E) => X) =>
         X;
+
+    [util.inspect.custom]: () =>
+        string;
 }
 
-const Left = <E extends Error>(e: E) => ({
-    map: <X, Y>(_f: (x: X) => Y) =>
-        Left(e),
+const Left = <E extends Error, X>(e: E): Either<E, X> => ({
+    map: <Y>(_f: (x: X) => Y) =>
+        Left(e) as Either<E, Y>,
 
-    flatMap: <X, Y>(_f: (x: X) => Either<E, Y>) =>
-        Left(e),
+    flatMap: <Y>(_f: (x: X) => Either<E, Y>) =>
+        Left(e) as Either<E, Y>,
 
-    getOrHandle: <X>(f: (e: E) => X) =>
+    getOrHandle: (f: (e: E) => X) =>
         f(e),
 
     [util.inspect.custom]: () =>
         `Left(${util.inspect(e)})`,
 });
 
-export type Right<X> = {
-    map: <E extends Error, Y>(f: (x: X) => Y) =>
-        Either<E, X>;
+const Right = <E extends Error, X>(x: X): Either<E, X> => ({
+    map: <Y>(f: (x: X) => Y) =>
+        tryCatch<E, Y>(() => f(x)),
 
-    flatMap: <E extends Error, Y>(f: (x: X) => Either<E, Y>) =>
-        Either<E, X>;
-
-    getOrHandle: <E extends Error>(f: (e: E) => X) =>
-        X;
-}
-
-const Right = <X>(x: X) => ({
-    map: <E extends Error, Y>(f: (x: X) => Y) =>
-        tryCatch<Y>(() => f(x)),
-
-    flatMap: <E extends Error, Y>(f: (x: X) => Either<E, Y>) =>
+    flatMap: <Y>(f: (x: X) => Either<E, Y>) =>
         f(x),
 
-    getOrHandle: <E extends Error>(_f: (e: E) => X) =>
+    getOrHandle: (f: (e: E) => X) =>
         x,
 
     [util.inspect.custom]: () =>
         `Right(${util.inspect(x)})`,
 });
 
-export type Either<E extends Error, X> =
-    | Left<E>
-    | Right<X>;
-
-const tryCatch = <X>(f: () => X) => {
+const tryCatch = <E extends Error, X>(f: () => X): Either<E, X> => {
     try {
         return Right(f());
     } catch (e) {
-        return Left(e as Error);
+        return Left(e as Error) as Either<E, X>;
     }
 };
 
