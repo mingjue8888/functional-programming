@@ -1,8 +1,14 @@
 
 export type Traceable<T extends object> = {
-    add: <K extends string, E>(key: K, findClue: (data: T) => E | Promise<E>) => Traceable<T & Record<K, E>>;
-    guard: (filter: (data: T) => boolean, orError: (data: T) => Error) => Traceable<T>;
-    merge: <E extends object>(mapper: (data: T) => E) => Traceable<E>;
+    add: <K extends string, E>(key: K, findClue: (data: T) => E | Promise<E>) =>
+        Traceable<T & Record<K, E>>;
+
+    guard: (filter: (data: T) => boolean, orError: (data: T) => Error) =>
+        Traceable<T>;
+
+    merge: <E extends object>(mapper: (data: T) => E) =>
+        Traceable<E>;
+
     trace: () => Promise<T>;
 }
 

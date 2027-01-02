@@ -1,3 +1,3 @@
-import _ from "lodash";
+import lodash from "lodash";
 
-export default _;
+export default lodash;
