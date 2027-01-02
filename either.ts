@@ -38,7 +38,7 @@ export type Right<X> = {
 
 const Right = <X>(x: X) => ({
     map: <E extends Error, Y>(f: (x: X) => Y) =>
-        TryCatch<Y>(() => f(x)),
+        tryCatch<Y>(() => f(x)),
 
     flatMap: <E extends Error, Y>(f: (x: X) => Either<E, Y>) =>
         f(x),
@@ -54,7 +54,7 @@ export type Either<E extends Error, X> =
     | Left<E>
     | Right<X>;
 
-const TryCatch = <X>(f: () => X) => {
+const tryCatch = <X>(f: () => X) => {
     try {
         return Right(f());
     } catch (e) {
@@ -62,4 +62,4 @@ const TryCatch = <X>(f: () => X) => {
     }
 };
 
-export default TryCatch;
+export default tryCatch;

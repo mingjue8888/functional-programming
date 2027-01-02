@@ -38,7 +38,7 @@ export type Just<T> = {
 
 const Just = <T>(x: T) => ({
     map: <E>(f: (x: T) => E) =>
-        FromNullable(f(x)),
+        fromNullable(f(x)),
 
     flatMap: <E>(f: (x: T) => Maybe<E>) =>
         f(x),
@@ -54,7 +54,7 @@ export type Maybe<T> =
     | Nothing
     | Just<T>;
 
-const FromNullable = <T>(x: T) =>
+const fromNullable = <T>(x: T) =>
     (x === null || x === undefined) ? Nothing() : Just(x);
 
-export default FromNullable;
+export default fromNullable;
