@@ -7,8 +7,14 @@ export type Either<E extends Error, X> = {
     flatMap: <Y>(f: (x: X) => Either<E, Y>) =>
         Either<E, Y>;
 
-    getOrHandle: (f: (e: E) => X) =>
+    orElse: (f: (e: E) => X) =>
+        Either<E, X>;
+
+    getOrElse: (f: (e: E) => X) =>
         X;
+
+    get: () =>
+        X,
 
     [util.inspect.custom]: () =>
         string;
@@ -21,8 +27,15 @@ const Left = <E extends Error, X>(e: E): Either<E, X> => ({
     flatMap: <Y>(_f: (x: X) => Either<E, Y>) =>
         Left(e) as Either<E, Y>,
 
-    getOrHandle: (f: (e: E) => X) =>
+    orElse: (f: (e: E) => X) =>
+        tryCatch(() => f(e)),
+
+    getOrElse: (f: (e: E) => X) =>
         f(e),
+
+    get: () => {
+        throw e;
+    },
 
     [util.inspect.custom]: () =>
         `Left(${util.inspect(e)})`,
@@ -35,7 +48,13 @@ const Right = <E extends Error, X>(x: X): Either<E, X> => ({
     flatMap: <Y>(f: (x: X) => Either<E, Y>) =>
         f(x),
 
-    getOrHandle: (f: (e: E) => X) =>
+    orElse: (_f: (e: E) => X) =>
+        Right(x),
+
+    getOrElse: (_f: (e: E) => X) =>
+        x,
+
+    get: () =>
         x,
 
     [util.inspect.custom]: () =>
