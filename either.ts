@@ -16,6 +16,9 @@ export type Either<E extends Error, X> = {
     get: () =>
         X,
 
+    toPromise: () =>
+        Promise<X>,
+
     [util.inspect.custom]: () =>
         string;
 }
@@ -37,6 +40,9 @@ const Left = <E extends Error, X>(e: E): Either<E, X> => ({
         throw e;
     },
 
+    toPromise: () =>
+        Promise.reject(e),
+
     [util.inspect.custom]: () =>
         `Left(${util.inspect(e)})`,
 });
@@ -56,6 +62,9 @@ const Right = <E extends Error, X>(x: X): Either<E, X> => ({
 
     get: () =>
         x,
+
+    toPromise: () =>
+        Promise.resolve(x),
 
     [util.inspect.custom]: () =>
         `Right(${util.inspect(x)})`,
