@@ -61,3 +61,5 @@ const TryCatch = <X>(f: () => X) => {
         return Left(e as Error);
     }
 };
+
+export default TryCatch;
